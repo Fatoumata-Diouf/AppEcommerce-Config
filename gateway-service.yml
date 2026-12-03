@@ -29,6 +29,11 @@ spring:
           uri: lb://commande-service
           predicates:
             - Path=/commandes/**
+            
+        - id: ia-service
+          uri: lb://MS-IA
+          predicates:
+            - Path=/ia/**
 
     
 

@@ -34,6 +34,9 @@ spring:
           uri: lb://ms-ia
           predicates:
             - Path=/ia/**
+          metadata:
+            response-timeout: 35000
+            connect-timeout: 2000
 
     
 

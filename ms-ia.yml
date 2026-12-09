@@ -9,16 +9,37 @@ spring:
       client:
         config:
           default:
-            connectTimeout: 2000   # appels vers les services métier : courts
+            connectTimeout: 2000 # appels vers les services métier : courts
             readTimeout: 2000
   ai:
-    ollama:
-      # surchargeables par SPRING_AI_OLLAMA_BASE_URL / OLLAMA_MODEL
+    ollama: # surchargeables par SPRING_AI_OLLAMA_BASE_URL / OLLAMA_MODEL
       base-url: ${SPRING_AI_OLLAMA_BASE_URL:http://localhost:11434}
       chat:
         options:
           model: ${OLLAMA_MODEL:qwen2.5:0.5b}
           temperature: 0.7
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      llm:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 2
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+  timelimiter:
+    instances:
+      llm:
+        timeoutDuration: 30s
+        cancelRunningFuture: true
+
+ia:
+  fallback:
+    seuil-montant: 100000
 
 eureka:
   client:
